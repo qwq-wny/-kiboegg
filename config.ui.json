@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "title": "奇波蛋全范围显示（按 V 扫描）",
+  "description": "平时完全不扫描、不显示；按 V 立刻拍一次全图快照，列出最近的蛋，默认 5 秒后自动收起。面板默认停靠右上角，避开游戏的小地图和任务追踪。",
+  "fields": [
+    {
+      "key": "scan_key",
+      "type": "hotkey",
+      "label": "扫描热键",
+      "description": "默认 V；显示中再按一次会立刻重拍一次快照",
+      "default": { "key": 86, "control": false, "alt": false, "shift": false },
+      "group": "触发"
+    },
+    {
+      "key": "pulse_sec",
+      "type": "integer",
+      "label": "扫描结果停留秒数",
+      "description": "扫描完成后列表保留多久，到时自动收起；默认 5 秒",
+      "min": 2,
+      "max": 60,
+      "step": 1,
+      "default": 5,
+      "group": "触发"
+    },
+    {
+      "key": "always_on",
+      "type": "checkbox",
+      "label": "不自动收起（常驻显示）",
+      "description": "打开后按一次 V 会一直显示，再按 V 只重新扫描",
+      "default": false,
+      "group": "触发"
+    },
+    {
+      "key": "object_types",
+      "type": "text",
+      "label": "对象类型（可多个，逗号分隔）",
+      "description": "默认 31（每日刷新的蛋）。53 是 3 个无名固定对象，会显示成「奇波蛋·未知」，一般不用扫",
+      "default": "31",
+      "group": "低干扰"
+    },
+    {
+      "key": "object_type",
+      "type": "integer",
+      "label": "对象类型 ID（实验）",
+      "description": "默认 31（蛋）。若附近明明有蛋却不出现，可试 30 / 32 / 33 等，看是否有更多对象",
+      "min": 1,
+      "max": 200,
+      "step": 1,
+      "default": 31,
+      "group": "低干扰"
+    },
+    {
+      "key": "strict_mapid",
+      "type": "checkbox",
+      "label": "严格校验对象 ID（实验）",
+      "description": "默认关闭。开启后只接受 worldMapId 与对象 ID 完全一致的对象，可能过滤掉正常蛋",
+      "default": false,
+      "group": "低干扰"
+    },
+    {
+      "key": "active_mode",
+      "type": "select",
+      "label": "已捡蛋过滤方式",
+      "description": "scene_id 实测是唯一有效的签名（id 单参不存在、id,scene 全 false）。若附近的真蛋被误杀，改成 off 对比",
+      "options": [
+        { "value": "scene_id", "label": "过滤（IsDynamicObjectActive(scene,id)）" },
+        { "value": "id_scene", "label": "过滤（IsDynamicObjectActive(id,scene)）" },
+        { "value": "off", "label": "不过滤（显示全部重生点）" }
+      ],
+      "default": "scene_id",
+      "group": "低干扰"
+    },
+    {
+      "key": "active_check",
+      "type": "checkbox",
+      "label": "过滤已拾取/已消失的蛋",
+      "description": "逐条调用 IsDynamicObjectActive。实测它会误杀正常蛋（场景 30 颗只剩 10），默认关闭",
+      "default": false,
+      "group": "低干扰"
+    },
+    {
+      "key": "hide_unknown",
+      "type": "checkbox",
+      "label": "隐藏名字未识别的蛋（含固定蛋）",
+      "description": "查不到名字的蛋显示为「奇波蛋·未知」；勾选后不列出来（默认关闭，避免漏掉最近的蛋）",
+      "default": false,
+      "group": "低干扰"
+    },
+    {
+      "key": "scan_batch",
+      "type": "integer",
+      "label": "每帧读取条数（低干扰）",
+      "description": "越小对游戏主线程打扰越小，扫描耗时越长；默认 8。若出现游戏自带提示图标不显示，可降到 4",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 8,
+      "group": "低干扰"
+    },
+    {
+      "key": "scan_delay",
+      "type": "number",
+      "label": "按键后延迟开始扫描（秒）",
+      "description": "错开游戏自己的 HUD 刷新帧，默认 0.3 秒",
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "default": 0.3,
+      "group": "低干扰"
+    },
+    {
+      "key": "anchor",
+      "type": "select",
+      "label": "面板停靠角落",
+      "description": "游戏的小地图和任务追踪在左上角，默认放右上角避免遮挡",
+      "options": [
+        { "value": "top_right", "label": "右上角（默认）" },
+        { "value": "top_left", "label": "左上角" },
+        { "value": "bottom_right", "label": "右下角" },
+        { "value": "bottom_left", "label": "左下角" }
+      ],
+      "default": "top_right",
+      "group": "位置"
+    },
+    {
+      "key": "panel_x",
+      "type": "integer",
+      "label": "距屏幕边缘：水平（像素）",
+      "description": "按停靠角落自动从对应边算起",
+      "min": 0,
+      "max": 4000,
+      "step": 10,
+      "default": 24,
+      "group": "位置"
+    },
+    {
+      "key": "panel_y",
+      "type": "integer",
+      "label": "距屏幕边缘：垂直（像素）",
+      "description": "右上角时建议 ≥120，避开 F1–F5 那排按钮",
+      "min": 0,
+      "max": 3000,
+      "step": 10,
+      "default": 120,
+      "group": "位置"
+    },
+    {
+      "key": "show_markers",
+      "type": "checkbox",
+      "label": "显示屏幕标记",
+      "description": "屏幕内的标记显示名字+距离；飞出屏幕的只在边缘显示「方向+距离」，尽量不挡 HUD",
+      "default": true,
+      "group": "显示"
+    },
+    {
+      "key": "max_rows",
+      "type": "integer",
+      "label": "面板最多显示行数",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 10,
+      "group": "显示"
+    },
+    {
+      "key": "max_range",
+      "type": "integer",
+      "label": "只显示该距离内的蛋（米，0 = 不限）",
+      "description": "0 表示显示本次扫描到的全部蛋",
+      "min": 0,
+      "max": 20000,
+      "step": 50,
+      "default": 0,
+      "group": "显示"
+    },
+    {
+      "key": "marker_limit",
+      "type": "integer",
+      "label": "最多屏幕标记数量",
+      "description": "0 表示不画标记；太多会挤满屏幕边缘",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 6,
+      "group": "显示"
+    },
+    {
+      "key": "rare_first",
+      "type": "checkbox",
+      "label": "稀有蛋优先（不按距离）",
+      "description": "打开后稀有蛋排在列表最前，其余位置用最近的非稀有蛋补齐",
+      "default": true,
+      "group": "筛选"
+    },
+    {
+      "key": "rare_min",
+      "type": "integer",
+      "label": "稀有判定：rare 至少为",
+      "description": "实测 rare=4 是光滑/恒光系列稀有蛋，3 是普通，2 是特殊个体蛋；默认 4",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "default": 4,
+      "group": "筛选"
+    },
+    {
+      "key": "rare_words",
+      "type": "text",
+      "label": "稀有判定关键词（逗号分隔）",
+      "description": "名字里含这些词的算稀有蛋，默认「光滑,闪耀」",
+      "default": "光滑,闪耀",
+      "group": "筛选"
+    },
+    {
+      "key": "normal_fill",
+      "type": "integer",
+      "label": "补位数量（最近的普通蛋）",
+      "description": "稀有蛋之后，再按距离补几个普通蛋；默认 5",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 5,
+      "group": "筛选"
+    },    {
+      "key": "shiny_only",
+      "type": "checkbox",
+      "label": "只显示名称含「闪耀」的蛋",
+      "description": "按名称文字匹配，不使用 rare 字段推断",
+      "default": false,
+      "group": "筛选"
+    },
+    {
+      "key": "sort",
+      "type": "select",
+      "label": "排序方式",
+      "options": [
+        { "value": "distance", "label": "按距离（近 → 远）" },
+        { "value": "name", "label": "按名称" }
+      ],
+      "default": "distance",
+      "group": "筛选"
+    },
+    {
+      "key": "scale",
+      "type": "number",
+      "label": "界面缩放",
+      "description": "字号和行高一起缩放；修改后约 1 秒重建一次界面",
+      "min": 0.7,
+      "max": 2.2,
+      "step": 0.1,
+      "default": 1,
+      "group": "外观"
+    },
+    {
+      "key": "bg_alpha",
+      "type": "number",
+      "label": "面板背景不透明度",
+      "description": "0 = 全透明（只剩文字），1 = 全黑",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.62,
+      "group": "外观"
+    }
+  ]
+}
